@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Berbagi Lokasi</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f4f6f9;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      margin:0;
+    }
+
+    .card{
+      background:white;
+      padding:30px;
+      border-radius:16px;
+      width:90%;
+      max-width:420px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.1);
+      text-align:center;
+    }
+
+    h1{
+      margin-top:0;
+      color:#222;
+    }
+
+    p{
+      color:#555;
+      line-height:1.5;
+    }
+
+    button{
+      background:#2563eb;
+      color:white;
+      border:none;
+      padding:14px 22px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:16px;
+      margin-top:15px;
+    }
+
+    button:hover{
+      background:#1d4ed8;
+    }
+
+    .result{
+      margin-top:20px;
+      text-align:left;
+      background:#f8fafc;
+      padding:15px;
+      border-radius:10px;
+      word-break:break-word;
+    }
+
+    a{
+      color:#2563eb;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Bagikan Lokasi</h1>
+
+  <p>
+    Tekan tombol di bawah untuk membagikan lokasi Anda.
+    Browser akan meminta izin terlebih dahulu.
+  </p>
+
+  <button onclick="shareLocation()">
+    Bagikan Lokasi
+  </button>
+
+  <div class="result" id="result" style="display:none;"></div>
+</div>
+
+<script>
+async function shareLocation() {
+
+  const result = document.getElementById("result");
+
+  if (!navigator.geolocation) {
+    alert("Browser tidak mendukung GPS");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const accuracy = position.coords.accuracy;
+
+      const mapsUrl =
+        `https://www.google.com/maps?q=${lat},${lon}`;
+
+      result.style.display = "block";
+      result.innerHTML = `
+        <b>Lokasi berhasil dibagikan</b><br><br>
+
+        Latitude: ${lat}<br>
+        Longitude: ${lon}<br>
+        Akurasi: ${accuracy.toFixed(0)} meter<br><br>
+
+        <a href="${mapsUrl}" target="_blank">
+          Buka di Google Maps
+        </a>
+      `;
+
+      // OPTIONAL:
+      // Kirim ke server / webhook Anda
+
+      /*
+      await fetch("https://YOUR-SERVER.com/location", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          latitude: lat,
+          longitude: lon,
+          accuracy: accuracy,
+          time: new Date().toISOString()
+        })
+      });
+      */
+
+    },
+
+    (error) => {
+      alert("Izin lokasi ditolak atau gagal diambil");
+      console.log(error);
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0
+    }
+  );
+}
+</script>
+
+</body>
+</html>
